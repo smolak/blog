@@ -1,0 +1,89 @@
+---
+title: 'Introducing Buzzdrop'
+date: '2026-12-01'
+tags: ['buzzdrop', 'security', 'encryption', 'open-source', 'self-hosting', 'privacy']
+draft: false
+summary: 'Buzzdrop is an open-source tool for sharing files and secret notes through links that open exactly once. Here is why it exists and how "once" actually works.'
+---
+
+![Buzzdrop](/static/images/buzzdrop.png)
+
+## The problem
+
+How do you send someone a password, an API key or a scan of your ID?
+
+Usually by e-mail, over Slack or Telegram, or through a shared drive. Then everyone forgets about it, and the message stays there. In an inbox you don't control, on servers you don't run, in a chat history you can't edit from your side. "Just this once, I'll rotate it later" ends up as a permanent record.
+
+Deleting the message doesn't help much, because you are only asking someone else's machine to forget it.
+
+## What is **Buzzdrop**?
+
+**Buzzdrop** is an open-source app for one-time, self-destructing file and text sharing. Files and notes are encrypted in the browser before they are uploaded, and each link works exactly once. After the recipient opens it, the drop is gone for them and for anyone else who finds the link later.
+
+You can:
+
+- send a file or a secret note through a one-time link, with an optional expiry date,
+- share it as a one-click link, with the password in the URL fragment, or send the link and the password separately, over different channels,
+- get an e-mail when the recipient opens it,
+- upload from the terminal with the `buzz` CLI, or automate it with API tokens,
+- ask someone _else_ to send you a secret, through a **dropzone** (more on that below).
+
+## How "once" actually works
+
+Plenty of tools promise to "delete after the first view". The problem is that a promise to delete still needs a server that holds a readable file until then. I wanted "once" to be built into the cryptography, not into a cron job.
+
+### 1. Encrypted before it leaves you
+
+The browser encrypts the file or note with AES-GCM before anything is uploaded. The server stores ciphertext and some metadata. It never sees the password.
+
+### 2. The key is split
+
+The decryption key has two halves:
+
+- one is derived from the password (PBKDF2, 600,000 iterations) and never leaves the device,
+- the other one (called `H`) is held by the server.
+
+### 3. The server's half is released exactly once
+
+When the recipient proves they know the password, the server releases `H` inside a single atomic transaction, and then destroys it. The ciphertext is served once and deleted as well.
+
+This has a nice consequence. Stolen ciphertext without `H` can't be brute-forced offline. Password guessing can only happen online, through an endpoint that is rate-limited and capped. By default one wrong attempt is allowed, and a lockout burns the key share.
+
+<aside className="rounded bg-gray-50 px-5 py-0.5 dark:bg-gray-800">
+  One honest caveat: "one-time" means there is no _second_ read. Nothing takes back what the
+  recipient has already seen, and nothing stops a malicious server operator. A security tool that
+  claims otherwise is making a promise it can't keep.
+</aside>
+
+## The other direction: dropzones
+
+Once sending was solved, the next question came by itself: what about asking for a secret?
+
+"Send me your password", "send me the signed contract". The other person has no account, no encryption and usually no idea why it matters. In practice you are asking them to be careful on your behalf.
+
+A **dropzone** flips the flow. You create a zone and get a link, and you send it to the person. They encrypt the file in their own browser, with no account and nothing to install. You collect it once. The key never travels to the server, because a server can't read what it was never given.
+
+## Self-host it, or just try it
+
+Buzzdrop is licensed under AGPL-3.0, and it is small enough to audit in an afternoon. The server is Flask, the crypto runs in the browser, and storage can be local disk or S3, with SQLite by default.
+
+Running it yourself is one command:
+
+```bash
+docker-compose up --build
+```
+
+Every version is published as an image (`ghcr.io/buzzdrop/buzzdrop:<version>`, amd64 and arm64), and the `buzz` CLI is released with the server under the same version number.
+
+You don't even need a server to try it. On [buzzdrop.io](https://buzzdrop.io/en/try-it/) there is a button that starts your own instance on Render's free plan in one click.
+
+## What's next
+
+The project moves fast. Version 0.3.0 came out yesterday, with a reworked signed-in page and the CLI now released together with the server. I'll be writing more about the decisions behind it here: the split key, the "one product, one version" rule, and what it's like to develop it with an AI assistant.
+
+In the meantime:
+
+- try it, or read [how it works](https://buzzdrop.io/en/how-it-works/),
+- have a look at the code at [github.com/buzzdrop/buzzdrop](https://github.com/buzzdrop/buzzdrop), and leave a star if you like it. It helps more people find it.
+
+So, stay tuned!
