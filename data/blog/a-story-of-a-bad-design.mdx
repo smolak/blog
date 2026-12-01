@@ -6,13 +6,13 @@ draft: false
 summary: 'Why mutually exclusive arguments are perhaps not the best of ideas. And how to avoid that.'
 ---
 
-# _"bad"_
+## _"bad"_
 
 > failing to reach an acceptable standard: POOR
 
 Source: https://www.merriam-webster.com/dictionary/bad
 
-## Context
+### Context
 
 In one of the projects, the component we were working on was supposed to log some things, but only on production.
 So we had to pass it some information about that environment. We thought `isProduction` was fine, for now.
@@ -43,7 +43,7 @@ the component was used in. So, for example:
 Then I raised a question: what is stopping someone from using both `isStaging` and `isProduction` at the same time?
 And, what if we will have more environments in the future to support?
 
-## Proposal
+### Proposal
 
 The proposal was to still keep the separate properties, but make them mutually exclusive. So, if `isStaging` is set,
 `isProduction` would be ignored. And vice versa. And there would be some strategy to handle this.
@@ -66,7 +66,7 @@ You also need to take into account that the component might be used in different
 For instance, the boolean properties can be dynamically set based on some conditions. And you can't control that other
 than in runtime. And that is already too late.
 
-## What if?
+### What if?
 
 But if this is about logging, why not just pass the logging strategy to the component? Like, `shouldLog`?
 
@@ -77,7 +77,7 @@ But let's say we do. How do we tell the component what we want to log? We can pa
 not enough and there is more logic to it. The component's API will grow and grow and grow. Sure, we can put all that configuration
 in an object and pass it as a single property, but it's just a workaround. It's not a solution.
 
-## Proposed solution
+### Proposed solution
 
 The solution was to have a single property, `environment`, that would accept a string. Then the component would
 decide what to do based on that string. The `environment` property value could decide what to log, how to log, and when to log.
@@ -87,7 +87,7 @@ A scalable solution.
 You can ask, but what if we already have a logger interface? Then provide additional `logger` property, but keep the
 `environment` property, to call the right method on the logger.
 
-## What if?
+### What if?
 
 There is one more thing to consider (well, there are probably more, but this is not an ultimate guide to good component
 API design).
@@ -98,7 +98,7 @@ that is not supported?
 Nothing. Or something. Depends on the business needs. We can validate and react accordingly. Or, since we want to log
 only on production and staging, we can just ignore anything that is neither `production`, nor `staging`. Simple as that.
 
-## Conclusion
+### Conclusion
 
 The API of a component is important. It's not just about the code. It's about the interface. It's about the developer experience,
 the maintainability, the scalability. And about not introducing breaking changes.

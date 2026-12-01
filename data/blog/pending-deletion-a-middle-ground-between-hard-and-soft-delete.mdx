@@ -6,7 +6,7 @@ draft: false
 summary: 'How a simple request to wrap deletes in a transaction led me down a rabbit hole of soft delete patterns, trade-offs, and ultimately a design that balances simplicity with user safety.'
 ---
 
-# It started with a transaction
+## It started with a transaction
 
 In a project I'm working on, users create decks—curated collections of URLs they can share and others can follow. When someone deletes a deck, I need to clean up everything: the URLs in that deck, the follower relationships, and the feed entries it generated.
 
@@ -32,15 +32,15 @@ await db.transaction(async (tx) => {
 
 Done, right? Well, that's when the real question appeared.
 
-## The soft delete question
+### The soft delete question
 
 What about marking a deck as deleted instead of actually removing it? The infrastructure was there. But should I use it?
 
-## The options
+### The options
 
 I identified several approaches, each with its own trade-offs.
 
-### Option A: Soft delete only on the decks table
+#### Option A: Soft delete only on the decks table
 
 Add `isDeleted` only to the `decks` table. Related tables remain unchanged.
 
@@ -56,7 +56,7 @@ Add `isDeleted` only to the `decks` table. Related tables remain unchanged.
 - Every query on `deck_urls`, `deck_follows`, `feeds` needs a JOIN to filter by deck's deletion status
 - Easy to forget the join in new queries
 
-### Option B: Soft delete on all related tables
+#### Option B: Soft delete on all related tables
 
 Add `isDeleted` to `decks`, `deck_urls`, `deck_follows`, and `feeds`. Mark all of them when deleting.
 
@@ -74,7 +74,7 @@ Add `isDeleted` to `decks`, `deck_urls`, `deck_follows`, and `feeds`. Mark all o
 - Larger migration (4 tables, 4 columns, 4 indexes)
 - Edge cases—what if `userUrl` is soft-deleted but `deckUrl` isn't?
 
-### Option C: Keep hard delete (with transaction)
+#### Option C: Keep hard delete (with transaction)
 
 The simplest approach. Just wrap the deletes in a transaction and call it a day.
 
@@ -89,7 +89,7 @@ The simplest approach. Just wrap the deletes in a transaction and call it a day.
 - No recovery option—accidental deletion is permanent
 - Lost history—feed entries, follower relationships gone
 
-## The performance question
+### The performance question
 
 I was leaning toward soft delete for the recovery benefit. But then I started thinking about performance.
 
@@ -122,7 +122,7 @@ The real difference is what happens _after_.
 | Soft delete (no cleanup)   | Grows forever        | Grows (or use partial indexes) | Bloated          |
 | Soft delete (with cleanup) | Temporarily grows    | Partial index stays lean       | Clean            |
 
-## Context matters
+### Context matters
 
 At this point, I stepped back and thought about the actual use case.
 
@@ -135,7 +135,7 @@ Given this context, soft delete started feeling like over-engineering. The recov
 
 **YAGNI**. Soft delete adds complexity for a problem already mitigated through UX.
 
-## But then... what if?
+### But then... what if?
 
 What if the deck wasn't deleted immediately? What if it was _marked for deletion_ and then removed after a grace period?
 
@@ -144,7 +144,7 @@ This is different from soft delete. It's a middle ground:
 - Not fully soft delete (data is eventually hard deleted)
 - Not immediate hard delete (there's a recovery window)
 
-## The pending deletion pattern
+### The pending deletion pattern
 
 Here's how it works:
 
@@ -167,7 +167,7 @@ scheduledForDeletionAt: timestamp("scheduled_for_deletion_at", { withTimezone: t
 
 (note, the 30 minutes are simply a window, not an exact time things will happen then, but after that time the user can't do anything)
 
-## Why this approach wins
+### Why this approach wins
 
 | Aspect   | Benefit                                           |
 | -------- | ------------------------------------------------- |
@@ -195,7 +195,7 @@ if (deck.scheduledForDeletionAt) {
 }
 ```
 
-## The trade-off
+### The trade-off
 
 This approach requires a **background job mechanism**. You need something to actually process the scheduled deletions. Options include:
 
@@ -206,7 +206,7 @@ This approach requires a **background job mechanism**. You need something to act
 
 If you don't have background job infrastructure, this might not be worth it. Stick with hard delete and a confirmation dialog.
 
-## The comparison
+### The comparison
 
 | Approach                 | Schema Changes | Query Changes | Storage | Recovery  | Complexity |
 | ------------------------ | -------------- | ------------- | ------- | --------- | ---------- |
@@ -215,7 +215,7 @@ If you don't have background job infrastructure, this might not be worth it. Sti
 | Soft delete (all tables) | 4 columns      | All queries   | Grows   | Unlimited | High       |
 | **Pending deletion**     | 1 column       | Few queries   | Clean   | 30 min    | Low-Medium |
 
-## Conclusion
+### Conclusion
 
 What started as "wrap these deletes in a transaction" became a deeper exploration of deletion strategies. The journey taught me a few things:
 

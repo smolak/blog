@@ -6,7 +6,7 @@ draft: false
 summary: 'Let me stretch my arms and legs (pun intended), and I will tell you why margins, paddings, and some other stuff, are not scalable.'
 ---
 
-# margin: 10px
+## margin: 10px
 
 This is a pretty normal CSS styling. Let's imagine we have some element, an image, and we want to give it some breathable
 space around. OK, fair. Especially when we render a list of images, we will get them spaced evenly, both horizontally and
@@ -14,7 +14,7 @@ vertically.
 
 And that's it. I really can't defend this setting anymore. Let's break it quickly.
 
-## The problem
+### The problem
 
 > Hey, Jacek, let's reuse that component of yours. But, for this list, I need 15px space around the images. Can you do it?
 
@@ -32,11 +32,11 @@ And now we have 4 settings for margin + the last in the row.
 
 ... and so on.
 
-## Solution
+### Solution
 
 There is no one solution, but there is one general rule of thumb/guideline:
 
-### Child should not be aware of the parent's layout
+#### Child should not be aware of the parent's layout
 
 Meaning, that they, the child elements, should only occupy the space they need, and the parent should take care of the
 layout/spacing around them.

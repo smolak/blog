@@ -6,7 +6,7 @@ draft: false
 summary: "How to use TDD for designing and discussing the design of a component's API."
 ---
 
-# Introduction
+## Introduction
 
 Not so long ago I was responsible for creating a client for a backend service (component, a chunk of code).
 The client was meant to be simple: some configuration and a single public method on it. Although the task seemed to be
@@ -14,7 +14,7 @@ trivial, I decided to take a bit more effort to try something I hadn't done in a
 But with little to no implementation. Why? To have a set of tests, showing how it would look like, to present it
 to the actual users of the client for an early verification of the idea.
 
-## Why TDD?
+### Why TDD?
 
 Before I jump in there, there is one thing you need to remember:
 
@@ -35,7 +35,7 @@ In regular software development there is this cycle:
 
 With TDD it's the same, but you are all of the actors.
 
-## The work
+### The work
 
 As I wrote, I was tasked to build the client and therefore **design** its API. For that, I created a test suite
 and began adding stuff to it. I started asking myself:
@@ -69,7 +69,7 @@ implementation. In that order.
 OK, I won't bore you with all the details. tl;dr - I did repeat the steps until all the product requirements were covered.
 I followed the cycle, till I was satisfied with the API, the names of things, the way input/output data was sent, etc.
 
-## Presentation
+### Presentation
 
 After things were completed, I introduced the proposal for this client to the actual users in a form of a code in the repository.
 It was great as people saw what the client was supposed to be doing (test description), and how to do it (test implementation).
@@ -80,7 +80,7 @@ One thing to mention is that our team would be the owner of that client, and we 
 would not go to waste. And even if they did, all they were was just a description and examples of the proposed implementation.
 Imagine creating the whole thing and then finding out that it's a piece of crap. What a waste that would be.
 
-## Final thoughts
+### Final thoughts
 
 TDD, as a test-first technique, helped me picture what I wanted as a user. I wasn't sure if things were good immediately,
 but I wasn't worrying too much, as I refactored as I went on. The most important thing was that I could _try out_ the

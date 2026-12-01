@@ -6,12 +6,12 @@ draft: false
 summary: "We all know we can't trust any incoming data. But what about the data we send back?"
 ---
 
-# Trust nobody
+## Trust nobody
 
 Any incoming data, especially from 3rd parties, must be validated. Depending on the needs and circumstances, it can be
 done in the form of a type, or a runtime validation, or both. The stronger, the better.
 
-## Example
+### Example
 
 Let's say we have a REST endpoint with this functionality:
 
@@ -37,7 +37,7 @@ There are a couple of problems here:
 
 OK, that's a no-brainer.
 
-## But what about the outgoing data?
+### But what about the outgoing data?
 
 As you can see from the example above, there's a call to some API being done, from where we fetch the actual data.
 Last time I wrote about [explicit return types](explicit-return-types) which would highlight what the public APIs / functions
@@ -54,9 +54,9 @@ are few things that can happen:
 
 Well, that sucks, doesn't it?
 
-## Solution
+### Solution
 
-### Use validation at the boundaries of your system.
+#### Use validation at the boundaries of your system.
 
 Let's continue with the above example and add validation where necessary.
 

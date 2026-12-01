@@ -6,7 +6,7 @@ draft: false
 summary: '"Something went wrong, please try again." - Meaning what?'
 ---
 
-# Evolution of an error message
+## Evolution of an error message
 
 Let's take a look at this error message:
 
@@ -22,13 +22,13 @@ went wrong, I can't fix it.
 
 Let's now look at this from the perspective of a user of a system and the creator of the same system.
 
-### User
+#### User
 
 Let's say I was paying for a ticket to the movies. I entered my credit card details, clicked "Pay", and then I got this message.
 Did my money go through? Did I pay for the ticket? Did I not? I don't know. I have to check my bank account, and so on.
 I have to do more work than I should have to. I have to do the work the system should have done for me.
 
-### Programmer
+#### Programmer
 
 Let's say I was working on a system that was supposed to send an email to the user after they paid for the ticket.
 I got this message. What do I do? I have to check the logs. I have to check the code. I have to check the email service.
@@ -36,7 +36,7 @@ I have to do more work than I should have to. I have to do the work the system s
 
 That sucks.
 
-## Change "something" to something meaningful
+### Change "something" to something meaningful
 
 > We could not process the payment.
 
@@ -57,7 +57,7 @@ Better. Now I know what went wrong, and I know where to look. But I still need t
 the code, because I don't know if the payment went through and the timeout is for the response or if the money did not go in
 at all.
 
-## Add reassurance
+### Add reassurance
 
 > We could not process the payment. Don't worry, you have not been charged.
 
@@ -73,7 +73,7 @@ What about the programmer?
 Of course, this can be shortened with some error codes, especially when there are a gazillion of things going on,
 but you get the point.
 
-## Add instructions
+### Add instructions
 
 > We could not process the payment. Don't worry, you have not been charged. Please try again.
 
@@ -84,21 +84,21 @@ At this point, the programmer should have enough information to know what to do,
 be some stack trace or error code that would help them pinpoint the issue. If not, that's a different problem.
 Let's focus on the user from now on.
 
-## Can we do better?
+### Can we do better?
 
 Yes, we can.
 
 > We could not process the payment. Don't worry, you have not been charged. Please try again. If the problem persists,
 > contact support.
 
-## Can we do even better?
+### Can we do even better?
 
 Yes, of course.
 
 > We could not process the payment. Don't worry, you have not been charged. Please try again. If the problem persists,
 > contact support. Error code: 1234.
 
-## Is that all?
+### Is that all?
 
 No, it's not.
 
@@ -113,7 +113,7 @@ Now the user has all the information they need. They know:
 - what to do if they need help,
 - and how to get help faster.
 
-## Conclusion
+### Conclusion
 
 Error messages are not something to be trivial about. They are important for the user, and they are also important for
 the programmer. Remember, happy users are returning users, and happy programmers are productive programmers.
