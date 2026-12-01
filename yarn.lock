@@ -10412,9 +10412,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-tweet@npm:^3.2.2":
-  version: 3.2.2
-  resolution: "react-tweet@npm:3.2.2"
+"react-tweet@npm:^3.3.1":
+  version: 3.3.1
+  resolution: "react-tweet@npm:3.3.1"
   dependencies:
     "@swc/helpers": ^0.5.3
     clsx: ^2.0.0
@@ -10422,7 +10422,7 @@ __metadata:
   peerDependencies:
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
-  checksum: 23940dd1d388272f539a01becd24a63d4c952ec6750fba262576bcf96fa865c6e2a0824a9fa1bf5bef731e66422fe32c25aa5f1c3f9225d3b7db15fe9381f5bb
+  checksum: a7d4552a8b72ad984a3964a3c7a6b2d9fdeaa7b178c8c8304fc716c77200b091464f95e7886c572f733ec914653b5e8211aa9b1045d3dd0d7737b334a394c4f6
   languageName: node
   linkType: hard
 
@@ -12075,7 +12075,7 @@ __metadata:
     prettier-plugin-tailwindcss: ^0.6.11
     react: 19.0.0
     react-dom: 19.0.0
-    react-tweet: ^3.2.2
+    react-tweet: ^3.3.1
     reading-time: 1.5.0
     rehype-autolink-headings: ^7.1.0
     rehype-citation: ^2.3.0
