@@ -23,10 +23,18 @@ interface LayoutProps {
   authorDetails: CoreContent<Authors>[]
   next?: { path: string; title: string }
   prev?: { path: string; title: string }
+  related?: { path: string; title: string; date: string; summary?: string }[]
   children: ReactNode
 }
 
-export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
+export default function PostLayout({
+  content,
+  authorDetails,
+  next,
+  prev,
+  related = [],
+  children,
+}: LayoutProps) {
   const { filePath, path, slug, date, title, tags } = content
   const basePath = path.split('/')[0]
 
@@ -92,6 +100,39 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
             </dl>
             <div className="divide-y divide-gray-200 xl:col-span-3 xl:row-span-2 xl:pb-0 dark:divide-gray-700">
               <div className="prose dark:prose-invert max-w-none pt-10 pb-8">{children}</div>
+              {related.length > 0 && (
+                <section className="pt-8 pb-8" aria-labelledby="related-posts">
+                  <h2
+                    id="related-posts"
+                    className="text-2xl leading-8 font-bold tracking-tight text-gray-900 dark:text-gray-100"
+                  >
+                    Related posts
+                  </h2>
+                  <ul className="mt-6 space-y-6">
+                    {related.map((post) => (
+                      <li key={post.path}>
+                        <Link
+                          href={`/${post.path}`}
+                          className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 text-lg font-semibold"
+                        >
+                          {post.title}
+                        </Link>
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                          <time dateTime={post.date}>
+                            {new Date(post.date).toLocaleDateString(
+                              siteMetadata.locale,
+                              postDateTemplate
+                            )}
+                          </time>
+                        </div>
+                        {post.summary && (
+                          <p className="mt-1 text-gray-600 dark:text-gray-300">{post.summary}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <div className="pt-6 pb-6 text-sm text-gray-700 dark:text-gray-300">
                 <Link href={editUrl(filePath)}>View on GitHub</Link>
               </div>
