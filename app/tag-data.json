@@ -1,6 +1,6 @@
 {
   "application": 1,
-  "design": 5,
+  "design": 6,
   "interface": 3,
   "api": 2,
   "ai": 3,
@@ -9,7 +9,7 @@
   "programming": 5,
   "development": 2,
   "documentation": 1,
-  "architecture": 3,
+  "architecture": 4,
   "naming-things": 1,
   "errors": 1,
   "typescript": 3,
@@ -33,7 +33,10 @@
   "future": 1,
   "javascript": 1,
   "php": 1,
-  "database": 2,
+  "database": 3,
+  "postgresql": 2,
+  "delete": 1,
+  "patterns": 1,
   "authentication": 1,
   "monorepo": 1,
   "scaling": 1,
@@ -46,7 +49,6 @@
   "language": 1,
   "validation": 1,
   "schema": 1,
-  "postgresql": 1,
   "rls": 1,
   "async": 1
 }
