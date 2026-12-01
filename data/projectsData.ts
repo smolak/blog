@@ -14,6 +14,14 @@ const projectsData: Project[] = [
     imgSrc: '/static/images/buzzdrop.png',
     href: 'https://buzzdrop.io',
   },
+  {
+    title: 'stash-it',
+    description: `A key-value storage library for TypeScript with a simple API, swappable adapters
+    (memory, SQLite, Redis and more) and plugins that hook into every operation, like
+    prefixing keys or adding TTL.`,
+    imgSrc: '/static/images/stash-it.png',
+    href: '/blog/introducing-stash-it',
+  },
 ]
 
 export default projectsData
