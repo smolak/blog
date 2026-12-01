@@ -109,6 +109,8 @@ export const Blog = defineDocumentType(() => ({
     layout: { type: 'string' },
     bibliography: { type: 'string' },
     canonicalUrl: { type: 'string' },
+    // Slugs of posts on the same topic that share fewer than two tags with this one
+    related: { type: 'list', of: { type: 'string' } },
   },
   computedFields: {
     ...computedFields,

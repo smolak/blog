@@ -14,9 +14,6 @@ import { Metadata } from 'next'
 import siteMetadata from '@/data/siteMetadata'
 import { notFound } from 'next/navigation'
 import { slug as slugify } from 'github-slugger'
-import tagDataJson from 'app/tag-data.json'
-
-const tagData = tagDataJson as Record<string, number>
 
 const defaultLayout = 'PostLayout'
 const layouts = {
@@ -91,25 +88,28 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     return notFound()
   }
 
-  // Up to three related posts. Each shared tag scores 1 / (posts with that tag), so a rare tag
-  // like a project name counts more than a broad one. Ties go to the post written closest in time.
+  // Up to three posts on the same topic: first those listed in the post's `related` front matter,
+  // then posts sharing at least two tags (most shared first, then closest in time).
+  // A single shared tag like "open-source" says nothing about the topic, so it doesn't count.
   const current = sortedCoreContents[postIndex]
   const postTags = new Set((current.tags || []).map((t) => slugify(t)))
   const currentTime = new Date(current.date).getTime()
-  const related = sortedCoreContents
-    .filter((p) => p.slug !== slug)
+  const manual = (current.related || [])
+    .map((s) => sortedCoreContents.find((p) => p.slug === s))
+    .filter((p): p is (typeof sortedCoreContents)[number] => Boolean(p))
+  const byTags = sortedCoreContents
+    .filter((p) => p.slug !== slug && !manual.includes(p))
     .map((p) => ({
       post: p,
-      score: (p.tags || [])
-        .map((t) => slugify(t))
-        .filter((t) => postTags.has(t))
-        .reduce((sum, t) => sum + 1 / (tagData[t] || 1), 0),
+      shared: (p.tags || []).filter((t) => postTags.has(slugify(t))).length,
       distance: Math.abs(new Date(p.date).getTime() - currentTime),
     }))
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || a.distance - b.distance)
+    .filter(({ shared }) => shared >= 2)
+    .sort((a, b) => b.shared - a.shared || a.distance - b.distance)
+    .map(({ post: p }) => p)
+  const related = [...manual, ...byTags]
     .slice(0, 3)
-    .map(({ post: p }) => ({ path: p.path, title: p.title, date: p.date, summary: p.summary }))
+    .map((p) => ({ path: p.path, title: p.title, date: p.date, summary: p.summary }))
 
   const prev = sortedCoreContents[postIndex + 1]
   const next = sortedCoreContents[postIndex - 1]
