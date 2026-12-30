@@ -1,0 +1,167 @@
+---
+title: 'I built a team of AI agents. A simpler workflow beat it'
+date: '2026-12-29'
+tags: ['ai', 'claude-code', 'agents', 'tdd', 'testing', 'buzzdrop']
+related: ['introducing-buzzdrop']
+draft: false
+summary: 'I wrote a Claude Code plugin with a planner, a builder, an independent tester and a reviewer. Then I ran it against a much simpler workflow on the same real bug. Here is what I expected, what I measured and what I changed.'
+---
+
+I wrote a plugin for Claude Code called [dev-team](https://github.com/smolak/dev-team). You give it a task, and a small team of agents plans it, builds it, tests it and reviews it. You get back a branch.
+
+It looked good on paper. The question was whether I should use it in [Buzzdrop](/blog/introducing-buzzdrop), my open-source app for one-time file sharing. So I asked Claude to evaluate it, and then to run it against the workflow I already had, on a real bug.
+
+The simpler workflow won. The details are more interesting than the score, though.
+
+## The two contestants
+
+**dev-team** splits the work between four roles:
+
+- a **planner** turns the task into a plan with an exact contract,
+- a **builder** implements the plan test-first,
+- a **tester** writes acceptance tests from the contract alone, at the same time, without seeing the builder's code,
+- a **reviewer** compares the result with the plan and the original task, and either approves it or sends it back for another round.
+
+**`/implement`** comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). Its instructions fit in a few lines: do the work with TDD where possible, run the type checks and tests, review the result, commit. One main agent does the work, and the review starts two helpers.
+
+The comparison isn't "with TDD and review" against "without". Both have them, and dev-team even uses some of the same skills. What dev-team adds is the separation: a tester who doesn't share the builder's assumptions, and a loop that ends only when the reviewer approves.
+
+## What I expected
+
+Before running anything, Claude read the plugin, read Buzzdrop's rules and timed its tests. That gave a few predictions:
+
+1. **dev-team will be slower.** It runs the project's checks at least four times per task, and Buzzdrop's Python tests take 6 to 8 minutes in CI.
+2. **It will use more of my limit.** One round is at least six agents, and I'm on the Pro plan.
+3. **The independent tester is the part that could pay off,** mostly on risky work such as cryptography, protocols and limits.
+4. **The rest overlaps** with what `/implement` already does.
+
+The first verdict was "not for everyday work". But that came from reading, not from running.
+
+## Fixing the obvious first
+
+Some of the problems were easy to fix, and testing a version I already knew was wrong made little sense. So before the comparison the plugin got three changes:
+
+- **Two test commands instead of one.** A quick check that runs many times, and a full one that runs once, after the review approves.
+- **A branch name pattern**, because Buzzdrop's branches are named after issues.
+- **A cheaper model for some agents.** The tester and the reviewer's two helpers run on Sonnet. The rest use the session's model.
+
+## The task
+
+I wanted a real issue, not a toy one. We took [#590](https://github.com/buzzdrop/buzzdrop/issues/590).
+
+Buzzdrop encrypts files in the browser, and the server stores the encrypted blob. The server checked that the blob starts with the right marker and has room for a salt, which is 20 bytes. A blob of 20 bytes passed, was stored, and could never be opened by anyone, because there was nothing in it to decrypt.
+
+The shortest blob that can be opened has 90 bytes:
+
+| Part                      |  Bytes |
+| ------------------------- | -----: |
+| Format marker             |      4 |
+| Salt                      |     16 |
+| IV                        |     12 |
+| Authentication tag        |     16 |
+| Header inside the payload |      8 |
+| Receipt                   |     32 |
+| Length of the file name   |      2 |
+| **Total**                 | **90** |
+
+The fix itself is small. What surrounds it isn't: the same limit exists in the browser, the test double of the protocol has to follow, recorded fixtures have to be regenerated, both sides of the limit need tests, and the docs and the changelog need an update. It seemed like a good place for an independent tester to prove itself.
+
+## How the runs were set up
+
+- Two fresh clones of the repository, at the same commit.
+- The same main model (Opus 5.5), the same effort level (medium) and the same permission mode.
+- One run after the other, never at the same time.
+- Pushing was blocked in both clones, so nothing could leave my machine.
+- Nobody answered questions during the runs.
+
+Afterwards both branches went through the same checks:
+
+1. the full Python and JavaScript test suites and the type check,
+2. every item from the issue, one by one,
+3. a small sabotage: move the limit in the server code by one byte, up and then down, and see if any test notices.
+
+The version I picked was later also checked by hand in the running app, next to the old one. The old server accepted 20 and 89 bytes. The new one refuses both and accepts 90, and ordinary files and notes still work.
+
+I like the third check the most. A passing test suite tells you the code agrees with the tests. Breaking the code on purpose tells you whether the tests are paying attention.
+
+## How the runs went
+
+**dev-team** spent 3.5 minutes on the plan. The tester was done in 2 minutes, the builder needed almost 17. Their work merged cleanly, the reviewer approved it in the first round, and the full test suite passed. On the way, the whole run stopped once and had to be resumed. More on that below.
+
+**`/implement`** just worked through the issue. It committed after 14.5 minutes, started its two review helpers, fixed the one thing they found, and was done.
+
+## The results
+
+|                                 |         dev-team |       /implement |
+| ------------------------------- | ---------------: | ---------------: |
+| Time                            |      29 min 56 s |       17 min 6 s |
+| Cost at API prices              |         4.83 USD |         3.67 USD |
+| Output tokens                   |     about 76,000 |     about 42,000 |
+| Agents besides the main one     |                6 |                2 |
+| Lines added, without fixtures   |              367 |              140 |
+| Python tests passing at the end |             1792 |             1771 |
+| JavaScript tests and type check |           passed |           passed |
+| Limit moved by one byte         | caught both ways | caught both ways |
+
+dev-team also needed a one-time setup: 5 min 41 s and 0.66 USD.
+
+Both solved the issue, and the change in the server code was almost the same in both. dev-team took 75% more time, cost about a third more and left over two and a half times as many added lines to review.
+
+### Where dev-team was better
+
+It updated a document that `/implement` missed, a table describing how the browser, the server and the CLI differ. It also wrote more tests, including a separate one that the server and the browser agree on the limit.
+
+### Where `/implement` was better
+
+It compared each part of the limit with the CLI, while dev-team compared only the sum. That matters, because two wrong parts can still add up to 90. It didn't get there on the first try. Its own review found the gap, and it was fixed in the same run.
+
+dev-team had the same weak spot, and its reviewer didn't mention it.
+
+## What about the predictions?
+
+| Prediction                        | Result                                                        |
+| --------------------------------- | ------------------------------------------------------------- |
+| Slower                            | Yes                                                           |
+| More expensive                    | Yes, by about a third, with three times as many agents        |
+| The independent tester pays off   | Not here. It added tests, but the sabotage was caught in both |
+| Mostly overlaps with `/implement` | On this task, yes                                             |
+
+The tester wrote 24 Python tests and 4 JavaScript ones. All of them passed the first time they ran against the builder's code, so they found no bug. They cover the change better, and they also make it longer to review.
+
+Working in parallel didn't help much either. The tester's 2 minutes ran next to the builder's 17, so that's 2 minutes saved, and the contract that made it possible took 3.5 to write.
+
+One reason behind the first prediction was off. The full Python suite took about 3 minutes on my Mac, not the 6 to 8 I know from CI. dev-team was slower anyway, just not only because of the tests.
+
+## The real run found what reading didn't
+
+This was the most useful part. Reading the plugin found the three problems from before. Running it found another set:
+
+- **The builder ran the full test suite three times,** although it was told not to. The plan told it to fix whatever the full suite showed as broken, so it ran the full suite. Two instructions disagreed, and the more specific one won.
+- **The tester's remarks got lost.** It reported three gaps in the contract. The orchestrating agent said it would pass them on to the reviewer, and didn't, because the instructions had no place for them.
+- **The quick check wasn't quick.** The planner picked 14 test files for it, which took about 2 minutes on every run.
+- **One check tested less than it seemed.** A list of files kept in a shell variable reached pytest as a single name, so no Python test ran in it.
+- **The builder's scope was open-ended.** The plan let it touch any test that broke, so checking whether it stayed within its files meant very little.
+- **The run was cut off and reported success.** It ran through `claude -p`, which by default [waits up to 10 minutes](https://code.claude.com/docs/en/headless) for agents working in the background. The builder was stopped halfway, and the process still exited with code 0. The session had to be resumed to finish, and the time in the table is both parts together.
+
+All of these are now [addressed in the plugin](https://github.com/smolak/dev-team/pull/1). I haven't run the corrected version on a task yet, so I can't tell you that the fixes work.
+
+## What this doesn't prove
+
+- **It's one run of each, on one task.** Run them again and the numbers will differ.
+- **The issue was very well described.** It listed what to change and where. A planner has little to add when the plan is already in the issue. A vague or larger task could end differently.
+- **Claude ran and judged both.** The times, costs and test results are measurements. What counts as "better" is partly an opinion, and here it's an opinion of the same tool that wrote the code.
+- **The plugin wasn't at its best.** Some of its time went to the mistakes listed above.
+
+## What I'm taking from this
+
+**For well-described tasks, I'm staying with the simpler workflow.** The [pull request for #590](https://github.com/buzzdrop/buzzdrop/pull/602) comes from the `/implement` branch, with two corrections in the docs. One of them is the table that dev-team remembered about.
+
+**More agents is not more quality by default.** Each handoff between agents is a place where something can get lost, and here something did. Separation has to earn its cost, and on this task it didn't.
+
+**A good issue may matter more than the workflow.** Both runs started from a precise description and ended with almost the same code. That's close to what I wrote about [tests as a specification for AI](/blog/ai-powered-tdd-why-tests-first-makes-ai-your-best-coding-partner): the clearer the contract, the less it matters who fulfills it.
+
+**Run your agents, don't just read them.** Reading showed some of the problems. It took one real task to see which instructions were ignored, which contradicted each other and which were missing.
+
+I'm not throwing dev-team away. The idea of a tester who doesn't know the code still makes sense to me. The next fair test for it is a task that is bigger, riskier and not so neatly described.
+
+If you want to try it or tell me what I got wrong, the plugin is at [github.com/smolak/dev-team](https://github.com/smolak/dev-team).
