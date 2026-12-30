@@ -2,12 +2,24 @@ import ListLayout from '@/layouts/ListLayoutWithTags'
 import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
 import { allBlogs } from 'contentlayer/generated'
 import { notFound } from 'next/navigation'
+import { genPageMetadata } from 'app/seo'
+import { Metadata } from 'next'
 
 const POSTS_PER_PAGE = 5
 
+export async function generateMetadata(props: {
+  params: Promise<{ page: string }>
+}): Promise<Metadata> {
+  const { page } = await props.params
+  return genPageMetadata({ title: `Blog – Page ${page}` })
+}
+
 export const generateStaticParams = async () => {
   const totalPages = Math.ceil(allBlogs.length / POSTS_PER_PAGE)
-  const paths = Array.from({ length: totalPages }, (_, i) => ({ page: (i + 1).toString() }))
+  // Page 1 lives at /blog; next.config.js redirects /blog/page/1 there
+  const paths = Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
+    page: (i + 2).toString(),
+  }))
 
   return paths
 }

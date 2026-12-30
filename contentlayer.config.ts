@@ -42,6 +42,14 @@ const icon = fromHtmlIsomorphic(
   { fragment: true }
 )
 
+/**
+ * Absolute URL of the post's first image, or of its generated preview card (app/og) when it has none
+ */
+const postImageUrl = (images: string | string[] | undefined, slug: string) => {
+  const image = (Array.isArray(images) ? images[0] : images) || `/og/${slug}`
+  return image.startsWith('http') ? image : siteMetadata.siteUrl + image
+}
+
 const computedFields: ComputedFields = {
   readingTime: { type: 'json', resolve: (doc) => readingTime(doc.body.raw) },
   slug: {
@@ -123,7 +131,7 @@ export const Blog = defineDocumentType(() => ({
         datePublished: doc.date,
         dateModified: doc.lastmod || doc.date,
         description: doc.summary,
-        image: doc.images ? doc.images[0] : siteMetadata.socialBanner,
+        image: postImageUrl(doc.images, doc._raw.flattenedPath.replace(/^.+?(\/)/, '')),
         url: `${siteMetadata.siteUrl}/${doc._raw.flattenedPath}`,
       }),
     },

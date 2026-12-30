@@ -4,17 +4,38 @@ import ListLayout from '@/layouts/ListLayoutWithTags'
 import { allBlogs } from 'contentlayer/generated'
 import tagData from 'app/tag-data.json'
 import { notFound } from 'next/navigation'
+import siteMetadata from '@/data/siteMetadata'
+import { genPageMetadata } from 'app/seo'
+import { Metadata } from 'next'
 
 const POSTS_PER_PAGE = 5
+
+export async function generateMetadata(props: {
+  params: Promise<{ tag: string; page: string }>
+}): Promise<Metadata> {
+  const params = await props.params
+  const tag = decodeURI(params.tag)
+  return genPageMetadata({
+    title: `${tag} – Page ${params.page}`,
+    description: `${siteMetadata.title} ${tag} tagged content`,
+    alternates: {
+      canonical: './',
+      types: {
+        'application/rss+xml': `${siteMetadata.siteUrl}/tags/${tag}/feed.xml`,
+      },
+    },
+  })
+}
 
 export const generateStaticParams = async () => {
   const tagCounts = tagData as Record<string, number>
   return Object.keys(tagCounts).flatMap((tag) => {
     const postCount = tagCounts[tag]
-    const totalPages = Math.max(1, Math.ceil(postCount / POSTS_PER_PAGE))
-    return Array.from({ length: totalPages }, (_, i) => ({
+    const totalPages = Math.ceil(postCount / POSTS_PER_PAGE)
+    // Page 1 lives at /tags/<tag>; next.config.js redirects /tags/<tag>/page/1 there
+    return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
       tag: encodeURI(tag),
-      page: (i + 1).toString(),
+      page: (i + 2).toString(),
     }))
   })
 }
