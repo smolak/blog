@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@plugin "@tailwindcss/forms";
+@plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 @source '../node_modules/pliny';
 @custom-variant dark (&:where(.dark, .dark *));
@@ -82,12 +82,21 @@
 @layer utilities {
   .prose {
     & a {
-      color: var(--color-primary-500);
+      color: var(--color-primary-600);
       &:hover {
-        color: var(--color-primary-600);
+        color: var(--color-primary-700);
       }
       & code {
-        color: var(--color-primary-400);
+        color: var(--color-primary-600);
+      }
+      @variant dark {
+        color: var(--color-primary-500);
+        &:hover {
+          color: var(--color-primary-400);
+        }
+        & code {
+          color: var(--color-primary-400);
+        }
       }
     }
     & :where(h1, h2) {

@@ -87,6 +87,13 @@ module.exports = () => {
       ],
       unoptimized,
     },
+    async redirects() {
+      // The first page of each list has its own URL, so don't serve it twice
+      return [
+        { source: '/blog/page/1', destination: '/blog', permanent: true },
+        { source: '/tags/:tag/page/1', destination: '/tags/:tag', permanent: true },
+      ]
+    },
     async headers() {
       return [
         {
