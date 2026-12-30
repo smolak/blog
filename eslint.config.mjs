@@ -1,45 +1,39 @@
-import typescriptEslint from '@typescript-eslint/eslint-plugin'
-import globals from 'globals'
-import tsParser from '@typescript-eslint/parser'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import js from '@eslint/js'
-import { FlatCompat } from '@eslint/eslintrc'
+import tsEslint from '@typescript-eslint/eslint-plugin'
+import nextVitals from 'eslint-config-next/core-web-vitals'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
+import prettierRecommended from 'eslint-plugin-prettier/recommended'
+import globals from 'globals'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export default [
+const eslintConfig = [
   {
-    ignores: ['next-env.d.ts', 'next.config.js'],
+    ignores: [
+      '.next/',
+      '.contentlayer/',
+      '.yarn/',
+      'public/',
+      'next-env.d.ts',
+      'next.config.js',
+      'tailwind.config.js',
+    ],
   },
   js.configs.recommended,
-  ...compat.extends(
-    'plugin:@typescript-eslint/eslint-recommended',
-    'plugin:@typescript-eslint/recommended',
-    'plugin:jsx-a11y/recommended',
-    'plugin:prettier/recommended',
-    'next',
-    'next/core-web-vitals'
-  ),
+  ...tsEslint.configs['flat/recommended'],
+  ...nextVitals,
+  // eslint-config-next already registers the jsx-a11y plugin, so only its rules are needed here
+  { rules: jsxA11y.flatConfigs.recommended.rules },
+  prettierRecommended,
   {
-    plugins: {
-      '@typescript-eslint': typescriptEslint,
-    },
-
     languageOptions: {
       globals: {
         ...globals.browser,
         ...globals.amd,
         ...globals.node,
       },
-
-      parser: tsParser,
-      ecmaVersion: 5,
-      sourceType: 'commonjs',
 
       parserOptions: {
         project: true,
@@ -68,3 +62,5 @@ export default [
     },
   },
 ]
+
+export default eslintConfig
